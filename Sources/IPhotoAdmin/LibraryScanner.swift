@@ -2,9 +2,15 @@ import Foundation
 
 struct LibraryItem: Identifiable {
     let name: String
+    let url: URL
     let size: Int64
 
     var id: String { name }
+}
+
+struct LibraryScanResult {
+    let items: [LibraryItem]
+    let totalSize: Int64
 }
 
 enum LibraryScanError: LocalizedError {
@@ -19,7 +25,7 @@ enum LibraryScanError: LocalizedError {
 }
 
 enum LibraryScanner {
-    static func scan(_ library: URL) throws -> [LibraryItem] {
+    static func scan(_ library: URL) throws -> LibraryScanResult {
         let manager = FileManager.default
         let originals = ["Masters", "Originals"]
             .map { library.appendingPathComponent($0, isDirectory: true) }
@@ -44,14 +50,17 @@ enum LibraryScanner {
         }
 
         var items: [LibraryItem] = []
+        var totalSize: Int64 = 0
         for case let url as URL in enumerator {
             let values = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey])
             guard values.isRegularFile == true, values.isSymbolicLink != true else { continue }
             guard let size = values.fileSize else { throw CocoaError(.fileReadUnknown) }
-            let name = String(url.path.dropFirst(originals.path.count + 1))
-            items.append(LibraryItem(name: name, size: Int64(size)))
+            // The enumerator may normalize the root path, such as /var to /private/var.
+            let name = url.pathComponents.suffix(enumerator.level).joined(separator: "/")
+            items.append(LibraryItem(name: name, url: url, size: Int64(size)))
+            totalSize += Int64(size)
         }
         if let enumerationError { throw enumerationError }
-        return items
+        return LibraryScanResult(items: items, totalSize: totalSize)
     }
 }

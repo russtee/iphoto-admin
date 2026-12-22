@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:iphoto-admin}",
+            "name": "Debug IPhotoAdmin",
+            "target": "IPhotoAdmin",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug IPhotoAdmin"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:iphoto-admin}",
+            "name": "Release IPhotoAdmin",
+            "target": "IPhotoAdmin",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release IPhotoAdmin"
+        }
+    ]
+}
